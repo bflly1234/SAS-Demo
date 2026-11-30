@@ -1,0 +1,175 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the empty MYDATA libname: two small input tables with the columns the script reads */
+5          libname mydata ".";
+NOTE: Library MYDATA assigned path=..
+6          data mydata.surv_data;
+7            length customer_ID $ 7;
+8            input customer_ID $ monthly_fee;
+9          datalines;
+50         ;
+51         run;
+NOTE: DATA MYDATA.SURV_DATA
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set MYDATA.SURV_DATA has 40 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+52
+53         data mydata.tel;
+54           length customer_ID $ 7 market $ 5;
+55           input customer_ID $ TOT_REV_AMT cust_age market $;
+56         datalines;
+97         ;
+98         run;
+NOTE: DATA MYDATA.TEL
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set MYDATA.TEL has 40 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+99
+100        proc sort data=mydata.surv_data out=surv_data(drop=monthly_fee);
+101        by customer_ID;
+102        run;
+NOTE: PROC SORT data=MYDATA.SURV_DATA
+
+NOTE: There were 40 observations read from the data set MYDATA.SURV_DATA.
+NOTE: The data set WORK.SURV_DATA has 40 observations and 1 variables.
+NOTE: PROC SORT statement used.
+103        proc sort data=mydata.tel out=tel;
+104        by customer_ID;
+105        run;
+NOTE: PROC SORT data=MYDATA.TEL
+
+NOTE: There were 40 observations read from the data set MYDATA.TEL.
+NOTE: The data set WORK.TEL has 40 observations and 4 variables.
+NOTE: PROC SORT statement used.
+106
+107        data tel;
+108          set tel;
+109          new=put(customer_ID,$7.);
+110          drop customer_ID;
+111          rename new=customer_ID;
+112          run;
+NOTE: DATA WORK.TEL
+
+
+NOTE: There were 40 observations read from the data set WORK.TEL.
+NOTE: The data set WORK.TEL has 40 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+113        data tel_data;
+114        merge surv_data(in=a) tel(in=b);
+115        by customer_ID;
+116        run;
+NOTE: DATA WORK.TEL_DATA
+
+
+NOTE: There were 40 observations read from the data set WORK.SURV_DATA.
+NOTE: There were 40 observations read from the data set WORK.TEL.
+NOTE: The data set WORK.TEL_DATA has 40 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+117
+118        proc sql;
+119         create table tel_data as
+120           select a.*, b.*
+121           from surv_data as a ,
+122                tel as b
+123           where input(a.customer_ID, best12.)=b.customer_ID;
+124           quit;
+NOTE: PROC SQL 
+
+WARNING: Variable customer_id already exists on file WORK.TEL_DATA.
+NOTE: Table WORK.TEL_DATA created.
+NOTE: PROC SQL statement used.
+125
+126        /*The distribution of revenue*/
+127         proc univariate data=tel_data ;
+128            var TOT_REV_AMT;
+129        	histogram TOT_REV_AMT/normal(mu=est sigma=est);
+130        	run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_histogram_tot_rev_amt.svg
+131
+132        data tel_data_1;
+133        	set tel_data;
+134        	if tot_rev_amt lt 0 then rev_class="1: <$0"; else
+135        	if tot_rev_amt le 25 then rev_class="2: $0-$25"; else
+136        	if tot_rev_amt le 45 then rev_class="3: $25.01-$45"; else
+137        	if tot_rev_amt le 70 then rev_class="4: $45.01-$70"; else
+138        	if tot_rev_amt le 100 then rev_class="5: $70.1-$100";
+139             else rev_class="6: $100+";
+140        Run;
+NOTE: DATA WORK.TEL_DATA_1
+
+
+NOTE: There were 40 observations read from the data set WORK.TEL_DATA.
+NOTE: The data set WORK.TEL_DATA_1 has 40 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+141
+142        /*Distribution of Customer age*/
+143         proc univariate data=tel_data ;
+144            var cust_age;
+145        	histogram cust_age/normal(mu=est sigma=est);
+146        	run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_histogram_cust_age.svg
+147
+148        data tel_data_1;
+149        	set tel_data;
+150        	length rev_class age_class $ 30.;
+151        	if tot_rev_amt lt 0 then rev_class="1: <$0"; else
+152        	if tot_rev_amt le 25 then rev_class="2: $0-$25"; else
+153        	if tot_rev_amt le 45 then rev_class="3: $25.01-$45"; else
+154        	if tot_rev_amt le 70 then rev_class="4: $45.01-$70"; else
+155        	if tot_rev_amt le 100 then rev_class="5: $70.1-$100";
+156             else rev_class="6: $100+";
+157        	 if cust_age le 24 then age_class="1: <=24"; else
+158             if cust_age le 30 then age_class="2: <=30"; else
+159        	 if cust_age le 45 then age_class="3: <=45"; else
+160        	 if cust_age le 60 then age_class="4: <=60"; else age_class="5: 60+";
+161        	 run;
+NOTE: DATA WORK.TEL_DATA_1
+
+
+NOTE: There were 40 observations read from the data set WORK.TEL_DATA.
+NOTE: The data set WORK.TEL_DATA_1 has 40 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+162
+163        /*Analysis of Revenue vs age, revenue vs age*/
+164
+165        proc tabulate data=tel_data_1;
+166        class age_class rev_class market;
+167        table age_class= "Age" market="Region", rev_class=""*(n="Num of customers" colpctn="Percent of Row")  all="total";
+168        run;
+NOTE: PROC TABULATE
+169
+170
+171        proc format;
+172        picture pctf
+173        low-high="009.99%"
+174        ;
+175        run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: PICTURE pctf defined (1 ranges)
+176
+177        proc tabulate data=tel_data_1;
+178        class age_class rev_class market;
+179        table age_class= "Age" market="Region", rev_class=""*(n="Num of customers" colpctn="Percent of Row"*f=pctf.)  all="total";
+180        run;
+NOTE: PROC TABULATE
