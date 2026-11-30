@@ -1,0 +1,59 @@
+                                                   The Jenner System               07:38 Monday, November 30, 2026     1
+
+                                                  The MEANS Procedure
+
+                           Variable                  Minimum          Maximum     N    N Miss
+                           ------------------------------------------------------------------
+                           EFFECTIVE_DATE      22100.0000000    22280.0000000    90         0
+                           TRANSACTION_DATE    22100.0000000    22573.0000000    90         0
+                           YR_MONTH            22097.0000000    22554.0000000    90         0
+                           ------------------------------------------------------------------
+
+                                                   The Jenner System               07:38 Monday, November 30, 2026     2
+
+                                                   The FREQ Procedure
+
+                                                                     Cumulative    Cumulative
+                       BUSINESS_SECTION    Frequency    Percent     Frequency      Percent
+                       -------------------------------------------------------------------------
+                       CAN                        90    100.00           90       100.00
+
+                                                                     Cumulative    Cumulative
+                       TRANSACTION_TYPE    Frequency    Percent     Frequency      Percent
+                       -------------------------------------------------------------------------
+                       ACTIVE                     53     58.89           53        58.89
+                       TERMINATED                 37     41.11           90       100.00
+
+                                                                 Cumulative    Cumulative
+                           PROVINCE    Frequency    Percent     Frequency      Percent
+                           -----------------------------------------------------------------
+                           BC                 70     77.78           70        77.78
+                           Montreal            4      4.44           74        82.22
+                           Ontario            16     17.78           90       100.00
+                                              XXX Company Inc. Page 1 of 1         07:38 Monday, November 30, 2026     3
+                                               Financial Status Overview
+                                                 Churn Rate by Province
+
+                                                                Terminate
+                                                       Active           d
+                                                       Account    Account
+                                   Month     Province   Count       Count  CHURN RATE
+                                   --------------------------------------------------
+
+                                   01JUL2020    BC        1             0      0.00% 
+                                   01JUL2020 Montreal     1             0      0.00% 
+                                   01JUL2020 Ontario      1             1    100.00% 
+                                   01AUG2020    BC        1             0      0.00% 
+                                   01AUG2020 Ontario      1             0      0.00% 
+                                   01SEP2020    BC        5             0      0.00% 
+                                   01SEP2020 Montreal     1             0      0.00% 
+                                   01SEP2020 Ontario      1             0      0.00% 
+                                   01OCT2020    BC        6             5     83.00% 
+                                   01OCT2020 Montreal     1             0      0.00% 
+                                   01OCT2020 Ontario      4             0      0.00% 
+                                   01NOV2020    BC        3             5    167.00% 
+                                   01NOV2020 Ontario      2             0      0.00% 
+                                   01DEC2020    BC        8             2     25.00% 
+                                   01DEC2020 Montreal     0             1           .
+
+                                   Program Name:DemoChurnRate.sas Rundate: 01JAN2020.

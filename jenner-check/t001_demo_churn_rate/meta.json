@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_demo_churn_rate",
+  "source_file": "DemoChurnRate.sas",
+  "source_blob_sha": "427d36c88aa3ffd4fdda935d758dafd9e1b0502e",
+  "source_commit": "10bb4c94bd35d3fb2a2a00051ae1d7525f8344d1",
+  "notes": "Churn-rate report: reconciles the dates and categories, counts distinct customers per month/type/province, and reports churn by province with PROC REPORT. The xlsx PROC IMPORT is replaced by a DATA step holding 90 rows sampled from DemoChurnRate.xlsx; the ODS output path E:\\ is replaced by '.'."
+}

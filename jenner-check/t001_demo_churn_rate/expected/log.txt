@@ -1,0 +1,118 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* stand-in for the xlsx import: 90 rows sampled from DemoChurnRate.xlsx */
+5          data DemoChurnRate;
+6            infile datalines;
+7            length BUSINESS_SECTION $ 8 TRANSACTION_TYPE $ 10 CUSTOMER_ID $ 13 PROVINCE $ 8;
+8            input BUSINESS_SECTION EFFECTIVE_DATE TRANSACTION_DATE TRANSACTION_TYPE CUSTOMER_ID PROVINCE YR_MONTH;
+9            format EFFECTIVE_DATE TRANSACTION_DATE YR_MONTH date9.;
+10         datalines;
+101        ;
+102        run;
+NOTE: DATA WORK.DEMOCHURNRATE
+
+NOTE: Processing inline DATALINES (90 lines)
+
+NOTE: The data set WORK.DEMOCHURNRATE has 90 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+103
+104        /*Reconcile the data first*/
+105        proc means data=DemoChurnRate min max n nmiss;
+106                    var EFFECTIVE_DATE TRANSACTION_DATE YR_MONTH;
+107                    run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+108
+109        proc freq data=DemoChurnRate;
+110                    table BUSINESS_SECTION TRANSACTION_TYPE PROVINCE;
+111                    run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+112        proc sql;
+113        create table DemoChurnRate as
+114        select distinct YR_MONTH, TRANSACTION_TYPE, PROVINCE,
+115               count (distinct CUSTOMER_ID) as account_cnt
+116        from  DemoChurnRate
+117        where YEAR(TRANSACTION_DATE)=2020
+118        group by YR_MONTH, TRANSACTION_TYPE, PROVINCE;
+119        quit;
+NOTE: PROC SQL 
+
+WARNING: This CREATE TABLE statement recursively references the target table. A consequence of this is a possible data integrity problem.
+NOTE: Table WORK.DEMOCHURNRATE created.
+NOTE: PROC SQL statement used.
+120
+121        proc sql;
+122        create table DemoChurnRate2 as
+123        select YR_MONTH,
+124        	   PROVINCE,
+125        	   sum(case TRANSACTION_TYPE when 'ACTIVE' then account_cnt else 0 end) as ACTIVE,
+126        	   sum(case TRANSACTION_TYPE when 'TERMINATED' then account_cnt else 0 end) as TERMINATED
+127        from DemoChurnRate
+128        group by YR_MONTH, PROVINCE
+129        ;
+130        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.DEMOCHURNRATE2 created.
+NOTE: PROC SQL statement used.
+131
+132        DATA DemoChurnRate2;
+133        SET DemoChurnRate2;
+134        CHURN_RATE=ROUND(TERMINATED/ACTIVE,.01);
+135        FORMAT CHURN_RATE PERCENT7.2;
+136        RUN ;
+NOTE: DATA WORK.DEMOCHURNRATE2
+
+NOTE: Division by zero detected at line 134 column 28.
+YR_MONTH=01DEC2020 PROVINCE=Montreal ACTIVE=0 TERMINATED=1 CHURN_RATE=. _ERROR_=1 _N_=15
+NOTE: Mathematical operations could not be performed at the following
+      places. The results of the operations have been set to missing
+      values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 134:28
+
+NOTE: There were 15 observations read from the data set WORK.DEMOCHURNRATE2.
+NOTE: The data set WORK.DEMOCHURNRATE2 has 15 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+137
+138        ODS tagsets.htmlpanel Path="."
+139        file = "FinancialStatus.html" STYLE=SASWEB;
+140        proc report
+141        data=DemoChurnRate2
+142        nowindows
+143        spacing=1
+144        headline
+145        headskip
+146        nowd split="/";
+147
+148        column YR_MONTH PROVINCE ACTIVE TERMINATED CHURN_RATE;
+149        define YR_MONTH/"Month" left ;
+150        define PROVINCE/"Province" center ;
+151        define ACTIVE/"Active/Account Count" center;
+152        define TERMINATED/"Terminated/Account Count" right ;
+153        define CHURN_RATE/"CHURN RATE" right format=percent11.2;
+154         title1 j=l font=arial height =10 pt "XXX Company Inc."
+155         		j=r "Page 1 of 1";
+156         title2 "Financial Status Overview";
+157         title3 "Churn Rate by Province";
+158         footnote1 "Program Name:DemoChurnRate.sas Rundate: &sysdate9..";
+159        run;
+WARNING: Style SASWEB not found; ODS HTML uses its default style instead.
+NOTE: ODS HTML: Destination opened (file=FinancialStatus.html).
+NOTE: PROC REPORT data=WORK.DEMOCHURNRATE2
+
+
+NOTE: There were 15 observations read from the data set WORK.DEMOCHURNRATE2.
+NOTE: PROC REPORT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+160        ODS tagsets.htmlpanel CLOSE;
+NOTE: ODS HTML: Output written to /tmp/work/r_0b6f2427a5ec443d8da1d1d9d30aaf3b/FinancialStatus.html.
+161

@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_high_value_customers",
+  "source_file": "HighValueCustomers",
+  "source_blob_sha": "65c8a8d041282ff6d1f25937db9319bd6c864575",
+  "source_commit": "10bb4c94bd35d3fb2a2a00051ae1d7525f8344d1",
+  "notes": "Revenue/age segmentation: merge, UNIVARIATE histograms, revenue and age classes, TABULATE. The empty MYDATA libname is pointed at '.' and two small stand-in tables (40 rows each) supply surv_data and tel; the analysis statements are unchanged."
+}
